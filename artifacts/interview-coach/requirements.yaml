@@ -1,0 +1,20 @@
+packages:
+  "framer-motion": "For page transitions and smooth UI animations"
+  "recharts": "To visualize interview evaluation scores"
+  "lucide-react": "For beautiful, consistent iconography"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge tailwind classes without style conflicts"
+  "date-fns": "For human-readable date formatting in history"
+
+images:
+  - path: "artifacts/interview-coach/public/images/hero-bg.png"
+    description: "Abstract, clean, and professional gradient background in deep academic blues and soft teals, representing intelligence, focus, and education. Subtle geometric shapes."
+    aspect_ratio: "16:9"
+  - path: "artifacts/interview-coach/public/images/empty-history.png"
+    description: "A clean, modern illustration of a folder or clipboard with a sparkling star, in soft blues and grays, representing an empty state for interview history."
+    aspect_ratio: "1:1"
+
+notes:
+  - Use native MediaRecorder API for webcam capture.
+  - The transcribe endpoint expects the blob inside a multipart/form-data request.
+  - The evaluate endpoint expects JSON and returns a structured evaluation.

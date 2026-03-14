@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "입시 면접 코치"
+version = "1.0.0"
+id = "artifacts/interview-coach"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 25252
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/interview-coach run dev"
+
+[services.env]
+PORT = "25252"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/interview-coach", "run", "build"]
+publicDir = "artifacts/interview-coach/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

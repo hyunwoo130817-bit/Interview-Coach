@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Interview Coach API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: interview
+    description: Interview operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,138 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /interview/questions:
+    get:
+      operationId: getInterviewQuestions
+      tags: [interview]
+      summary: Get interview questions by school type
+      parameters:
+        - name: schoolType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [과학고, 영재고, 자사고]
+      responses:
+        "200":
+          description: List of interview questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionsResponse"
+
+  /interview/evaluate:
+    post:
+      operationId: evaluateInterview
+      tags: [interview]
+      summary: Evaluate interview answer (text-based)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EvaluateRequest"
+      responses:
+        "200":
+          description: Evaluation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvaluationResult"
+
+  /interview/transcribe:
+    post:
+      operationId: transcribeAudio
+      tags: [interview]
+      summary: Transcribe audio to text
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Transcription result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionResult"
+
+  /interview/followup:
+    post:
+      operationId: generateFollowupQuestions
+      tags: [interview]
+      summary: Generate follow-up questions based on answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FollowupRequest"
+      responses:
+        "200":
+          description: Follow-up questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowupResponse"
+
+  /interview/sessions:
+    get:
+      operationId: getInterviewSessions
+      tags: [interview]
+      summary: Get all interview sessions
+      responses:
+        "200":
+          description: List of interview sessions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionsResponse"
+    post:
+      operationId: createInterviewSession
+      tags: [interview]
+      summary: Create a new interview session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSessionRequest"
+      responses:
+        "201":
+          description: Created session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewSession"
+
+  /interview/sessions/{sessionId}:
+    get:
+      operationId: getInterviewSession
+      tags: [interview]
+      summary: Get a specific interview session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Interview session with evaluations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionDetailResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +167,225 @@ components:
       required:
         - status
 
+    QuestionsResponse:
+      type: object
+      properties:
+        schoolType:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InterviewQuestion"
+      required:
+        - schoolType
+        - questions
+
+    InterviewQuestion:
+      type: object
+      properties:
+        id:
+          type: string
+        category:
+          type: string
+        question:
+          type: string
+        tips:
+          type: string
+      required:
+        - id
+        - category
+        - question
+        - tips
+
+    EvaluateRequest:
+      type: object
+      properties:
+        schoolType:
+          type: string
+        question:
+          type: string
+        answer:
+          type: string
+        sessionId:
+          type: integer
+        questionId:
+          type: string
+      required:
+        - schoolType
+        - question
+        - answer
+
+    EvaluationResult:
+      type: object
+      properties:
+        overallScore:
+          type: number
+        contentScore:
+          type: number
+        deliveryScore:
+          type: number
+        logicScore:
+          type: number
+        feedback:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        improvedAnswer:
+          type: string
+      required:
+        - overallScore
+        - contentScore
+        - deliveryScore
+        - logicScore
+        - feedback
+        - strengths
+        - improvements
+        - improvedAnswer
+
+    TranscriptionResult:
+      type: object
+      properties:
+        text:
+          type: string
+      required:
+        - text
+
+    FollowupRequest:
+      type: object
+      properties:
+        schoolType:
+          type: string
+        originalQuestion:
+          type: string
+        answer:
+          type: string
+      required:
+        - schoolType
+        - originalQuestion
+        - answer
+
+    FollowupQuestion:
+      type: object
+      properties:
+        id:
+          type: string
+        question:
+          type: string
+        intent:
+          type: string
+      required:
+        - id
+        - question
+        - intent
+
+    FollowupResponse:
+      type: object
+      properties:
+        followupQuestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowupQuestion"
+      required:
+        - followupQuestions
+
+    CreateSessionRequest:
+      type: object
+      properties:
+        schoolType:
+          type: string
+          enum: [과학고, 영재고, 자사고]
+      required:
+        - schoolType
+
+    InterviewSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolType:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        evaluationCount:
+          type: integer
+      required:
+        - id
+        - schoolType
+        - createdAt
+        - evaluationCount
+
+    SessionsResponse:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InterviewSession"
+      required:
+        - sessions
+
+    SessionDetailResponse:
+      type: object
+      properties:
+        session:
+          $ref: "#/components/schemas/InterviewSession"
+        evaluations:
+          type: array
+          items:
+            $ref: "#/components/schemas/StoredEvaluation"
+      required:
+        - session
+        - evaluations
+
+    StoredEvaluation:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        answer:
+          type: string
+        overallScore:
+          type: number
+        contentScore:
+          type: number
+        deliveryScore:
+          type: number
+        logicScore:
+          type: number
+        feedback:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        improvedAnswer:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - question
+        - answer
+        - overallScore
+        - contentScore
+        - deliveryScore
+        - logicScore
+        - feedback
+        - strengths
+        - improvements
+        - improvedAnswer
+        - createdAt
